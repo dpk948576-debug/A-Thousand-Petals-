@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#19070d">
+<title>A Thousand Petals</title>
+<style>
+:root{--ink:#19070d;--wine:#310d19;--red:#8e1834;--rose:#c43b59;--gold:#d9b77e;--cream:#f7e8e5;--muted:#c9a9ad}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--cream);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+#petals{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.petal{position:absolute;top:-30px;color:#b52c4b;opacity:.55;animation:fall linear infinite;filter:drop-shadow(0 0 5px #8e183455)}
+@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(560deg);opacity:.05}}
+.screen{display:none;min-height:100svh;padding:30px 18px;align-items:center;justify-content:center;position:relative;z-index:1}
+.screen.active{display:flex}
+.wrap{width:min(100%,620px);margin:auto;text-align:center}
+.eyebrow{letter-spacing:.25em;text-transform:uppercase;font:10px Arial,sans-serif;color:var(--gold)}
+h1,h2{font-weight:normal;line-height:1.15;margin:15px 0}
+h1{font-size:clamp(38px,10vw,66px);color:#f4d9d8}
+h2{font-size:clamp(27px,7vw,40px)}
+p{line-height:1.75;color:var(--muted);font-size:15px}
+.rose-mark{font-size:60px;filter:drop-shadow(0 0 18px #b52c4b77);margin:10px}
+.rule{width:75px;height:1px;background:var(--gold);margin:24px auto}
+.btn{border:1px solid #a96b76;background:linear-gradient(135deg,#68152b,#3a0c1a);color:#fff0ee;padding:14px 24px;border-radius:3px;letter-spacing:.12em;text-transform:uppercase;font:11px Arial,sans-serif;transition:.25s;min-height:46px}
+.btn:hover,.btn:focus{background:#8e1834;box-shadow:0 0 22px #b52c4b55;outline:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;border-color:#70414b}
+.panel{background:linear-gradient(145deg,#2a0c17ee,#1b080fee);border:1px solid #75404c;border-radius:8px;padding:clamp(22px,5vw,38px);box-shadow:0 20px 65px #0008}
+.progress{height:3px;background:#542333;margin:18px 0 26px;border-radius:5px;overflow:hidden}
+.progress span{display:block;height:100%;width:14.285%;background:var(--gold);transition:width .4s}
+.options{display:grid;gap:10px;margin:25px 0}
+.option{width:100%;text-align:left;padding:15px 16px;border:1px solid #69404a;border-radius:5px;background:#250b15;color:#f6dddd;font-size:14px;line-height:1.4;transition:.2s}
+.option:hover,.option:focus{border-color:var(--gold);background:#401020;outline:none}
+.feedback{min-height:25px;color:var(--gold);font-size:13px;margin:10px 0}
+.garden{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px 0}
+.rose-card{border:1px solid #70404a;background:#260b15;border-radius:7px;padding:20px 10px;color:var(--cream);min-height:120px}
+.rose-card .flower{display:block;font-size:35px;margin-bottom:9px}
+.rose-card small{color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font:9px Arial,sans-serif}
+.message{display:none;border:1px solid #8d5963;background:#35101e;padding:18px;margin-top:15px;color:#f6dddd;line-height:1.7}
+.envelope{width:min(100%,340px);height:205px;margin:28px auto;background:linear-gradient(145deg,#761a32,#3a0c1a);position:relative;border:1px solid #b47b75;display:grid;place-items:center;box-shadow:0 15px 40px #0007;cursor:pointer}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(35deg,transparent 49.5%,#a64b5c 50%,transparent 50.5%),linear-gradient(-35deg,transparent 49.5%,#a64b5c 50%,transparent 50.5%);opacity:.6}
+.seal{position:relative;background:#9d2440;border:2px solid var(--gold);width:55px;height:55px;border-radius:50%;display:grid;place-items:center;font-size:24px;box-shadow:0 0 20px #0008}
+.letter{display:none;text-align:left;white-space:pre-wrap;line-height:1.85;color:#f1d9d5;background:#f0e0d5;color:#4b1825;padding:25px;border-radius:3px;font-size:15px;box-shadow:0 15px 45px #0008}
+.letter.show{display:block;animation:reveal .7s ease}
+@keyframes reveal{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.footer{font:10px Arial,sans-serif;color:#8d6870;letter-spacing:.12em;margin-top:28px}
+.music{position:fixed;right:14px;top:14px;z-index:10;background:#2a0c17;border:1px solid #80505a;color:#f3d7d8;border-radius:30px;padding:9px 13px;font:10px Arial,sans-serif;letter-spacing:.08em}
+@media(min-width:520px){.garden{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}#petals{display:none}}
+</style>
+</head>
+<body>
+<div id="petals" aria-hidden="true"></div>
+<button class="music" id="musicBtn" type="button">♫ MUSIC: OFF</button>
+
+<section class="screen active" id="welcome">
+ <div class="wrap">
+  <div class="eyebrow">A little world, made with love</div>
+  <div class="rose-mark">🌹</div>
+  <h1>A Thousand<br>Petals</h1>
+  <div class="rule"></div>
+  <p>Somewhere between a thousand moments,<br>one person became my favourite.</p>
+  <button class="btn" id="enterBtn">Enter my little world</button>
+  <div class="footer">TAKE YOUR TIME · THERE IS NO RUSH</div>
+ </div>
+</section>
+
+<section class="screen" id="quiz">
+ <div class="wrap panel">
+  <div class="eyebrow">A few little questions</div>
+  <h2>The Little Test</h2>
+  <div class="progress"><span id="progress"></span></div>
+  <div class="eyebrow" id="counter">QUESTION 01 OF 07</div>
+  <h2 id="question" style="font-size:26px">Question goes here</h2>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <button class="btn" id="nextBtn" disabled>Continue</button>
+ </div>
+</section>
+
+<section class="screen" id="garden">
+ <div class="wrap panel">
+  <div class="eyebrow">A garden of little thoughts</div>
+  <h2>Pick a rose</h2>
+  <p>Each rose has something waiting inside.</p>
+  <div class="garden" id="gardenGrid"></div>
+  <div class="message" id="roseMessage" aria-live="polite"></div>
+  <button class="btn" id="toLetter">A letter awaits</button>
+ </div>
+</section>
+
+<section class="screen" id="letter">
+ <div class="wrap">
+  <div class="eyebrow">Something from the heart</div>
+  <h2>A letter for you</h2>
+  <p>There is one more thing I wanted you to read.</p>
+  <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the letter">
+   <div class="seal">🌹</div>
+  </div>
+  <div class="letter" id="letterText"></div>
+  <button class="btn" id="toFinal" style="display:none;margin-top:22px">One last thing</button>
+ </div>
+</section>
+
+<section class="screen" id="final">
+ <div class="wrap">
+  <div class="rose-mark">🌹</div>
+  <div class="eyebrow">With all my love</div>
+  <h1>Happy Birthday</h1>
+  <div class="rule"></div>
+  <p id="finalMessage">May your days be gentle, your dreams grow brighter, and life give you countless reasons to smile.</p>
+  <div class="rose-mark" style="font-size:35px">✦ ❀ ✦</div>
+  <div class="footer">A THOUSAND PETALS · MADE JUST FOR YOU</div>
+ </div>
+</section>
+
+<script>
+// ===================== EDIT YOUR CONTENT HERE =====================
+// Replace each question, options, and correct answer index.
+// correct is zero-based: 0 = first option, 1 = second option, etc.
+const questions = [
+ {q:"Where did our story first begin?", options:["Option one","Option two","Option three","Option four"], correct:0},
+ {q:"What was one of our earliest conversations about?", options:["Option one","Option two","Option three","Option four"], correct:1},
+ {q:"Which little moment always makes you smile?", options:["Option one","Option two","Option three","Option four"], correct:2},
+ {q:"Who usually starts our silly arguments?", options:["Option one","Option two","Option three","Option four"], correct:0},
+ {q:"What is one thing that is uniquely 'us'?", options:["Option one","Option two","Option three","Option four"], correct:3},
+ {q:"Which memory would you happily relive?", options:["Option one","Option two","Option three","Option four"], correct:1},
+ {q:"Ready for the last little surprise?", options:["Of course","Absolutely","Always","Let's go"], correct:0}
+];
+const roseMessages = [
+ "Replace this with a little thing you appreciate about her.",
+ "Add a favourite quality or a tiny inside joke here.",
+ "Write something that makes her feel seen and valued.",
+ "A small promise, hope, or wish can live here.",
+ "Save one extra-special message for this rose."
+];
+const birthdayLetter = `My favourite person,
+
+Replace this text with your own birthday letter. Write naturally, in your own voice. Tell her what you appreciate, what you wish for her, and what you hope she remembers.
+
+Happy Birthday. 🌹`;
+const closingMessage = "May this new chapter bring you happiness, courage, laughter and beautiful surprises. You deserve good things.";
+// ================================================================
+
+const $ = id => document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0)}
+let current=0,selected=-1,unlocked=new Set();
+function renderQuestion(){
+ const item=questions[current];selected=-1;$('nextBtn').disabled=true;$('feedback').textContent='';
+ $('counter').textContent=`QUESTION ${String(current+1).padStart(2,'0')} OF ${String(questions.length).padStart(2,'0')}`;
+ $('progress').style.width=((current+1)/questions.length*100)+'%';$('question').textContent=item.q;$('options').innerHTML='';
+ item.options.forEach((text,i)=>{const b=document.createElement('button');b.className='option';b.textContent=String.fromCharCode(65+i)+'. '+text;b.onclick=()=>{selected=i;document.querySelectorAll('.option').forEach(x=>x.style.borderColor='#69404a');b.style.borderColor='#d9b77e';$('feedback').textContent='';$('nextBtn').disabled=false};$('options').appendChild(b)});
+}
+$('enterBtn').onclick=()=>{show('quiz');renderQuestion()};
+$('nextBtn').onclick=()=>{
+ if(selected!==questions[current].correct){$('feedback').textContent=['Not quite... think about it once more. 🌹','Almost, but that little detail is hiding.','Give it another try. You know this one.'][Math.floor(Math.random()*3)];$('nextBtn').disabled=true;return}
+ $('feedback').textContent='A little memory unlocked. 🌹';
+ setTimeout(()=>{current++;if(current<questions.length)renderQuestion();else{buildGarden();show('garden')}},650);
+};
+function buildGarden(){const grid=$('gardenGrid');grid.innerHTML='';roseMessages.forEach((m,i)=>{const b=document.createElement('button');b.className='rose-card';b.innerHTML=`<span class="flower">🌹</span><small>Rose ${i+1}</small>`;b.onclick=()=>{$('roseMessage').textContent=m;$('roseMessage').style.display='block'};grid.appendChild(b)})}
+$('toLetter').onclick=()=>show('letter');
+function openLetter(){$('envelope').style.display='none';$('letterText').textContent=birthdayLetter;$('letterText').classList.add('show');$('toFinal').style.display='inline-block'}
+$('envelope').onclick=openLetter;$('envelope').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter()}};
+$('toFinal').onclick=()=>{$('finalMessage').textContent=closingMessage;show('final')};
+
+// Lightweight decorative petals; reduced-motion users get none.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const layer=$('petals');for(let i=0;i<13;i++){const p=document.createElement('span');p.className='petal';p.textContent='✿';p.style.left=Math.random()*100+'%';p.style.animationDuration=(13+Math.random()*13)+'s';p.style.animationDelay=(-Math.random()*24)+'s';p.style.fontSize=(10+Math.random()*13)+'px';p.style.setProperty('--drift',(Math.random()*120-60)+'px');layer.appendChild(p)}
+}
+
+// Optional gentle synthesized piano-like notes. Starts only after a tap; no audio file/network needed.
+let audioCtx=null,musicTimer=null,musicOn=false,step=0;
+const notes=[261.63,329.63,392.00,329.63,293.66,349.23,440.00,349.23];
+function playNote(){
+ if(!audioCtx||!musicOn)return;
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type='sine';osc.frequency.value=notes[step++%notes.length];
+ gain.gain.setValueAtTime(0.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.055,audioCtx.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+1.25);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+1.3);
+}
+$('musicBtn').onclick=async()=>{
+ if(!musicOn){audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();musicOn=true;playNote();musicTimer=setInterval(playNote,650);$('musicBtn').textContent='♫ MUSIC: ON'}
+ else{musicOn=false;clearInterval(musicTimer);$('musicBtn').textContent='♫ MUSIC: OFF'}
+};
+</script>
+</body>
+</html>
